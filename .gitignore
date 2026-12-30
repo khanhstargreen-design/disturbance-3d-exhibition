@@ -1,0 +1,13 @@
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/
+
+# Python / Node local caches (if any)
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISTURBANCE — Triển Lãm Nghệ Thuật Đương Đại Ảo 3D | Nguyễn Nam Tùng Khánh</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.min.js",
+        "three/addons/": "./lib/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-bleed 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 3D Artwork Pins Layer -->
+  <div id="pins-layer"></div>
+
+  <!-- Entry / Welcome Curtain -->
+  <div id="welcome-overlay">
+    <div class="welcome-card">
+      <div class="brand-emblem-lg" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+          <rect x="4" y="5" width="14" height="32" rx="1.5" stroke="#f3ede4" stroke-width="1.6"/>
+          <rect x="24" y="5" width="14" height="32" rx="1.5" stroke="#f3ede4" stroke-width="1.6"/>
+          <rect x="20" y="3" width="2" height="36" fill="#c44b2f"/>
+          <rect x="19" y="24" width="4" height="5" rx="0.8" fill="#c44b2f"/>
+        </svg>
+      </div>
+      <div class="welcome-eyebrow">TRIỂN LÃM NGHỆ THUẬT ĐƯƠNG ĐẠI ẢO · 500 M²</div>
+      <h1 class="welcome-title">DISTURBANCE</h1>
+      <p class="welcome-quote">
+        “Có những đổ vỡ không khiến người ta rời đi.<br />
+        Chỉ khiến họ không còn có thể ở cạnh nhau như trước.”
+      </p>
+      <div class="welcome-states">
+        <span>TỰA NHAU</span>
+        <i>·</i>
+        <span>RẠN LỆCH</span>
+        <i>·</i>
+        <span>CHẤP NHẬN</span>
+      </div>
+
+      <div id="loading-block">
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill"></div>
+        </div>
+        <div id="loading-status">Đang khởi tạo không gian triển lãm 3D...</div>
+      </div>
+
+      <button id="enter-btn" class="primary-btn" disabled>
+        <span>BƯỚC VÀO TRIỂN LÃM</span>
+        <span class="arrow">→</span>
+      </button>
+
+      <div class="welcome-meta">
+        <span>Nghệ sĩ &amp; Giám tuyển: <strong>Nguyễn Nam Tùng Khánh</strong> (MSSV: 2060469)</span>
+        <span>ĐH Xây dựng Hà Nội (HUCE) · GVHD: Nguyễn Thị Lan Hương</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Museum Navigation Bar -->
+  <header id="top-bar" class="glass-bar hidden">
+    <div class="brand-cluster">
+      <button id="btn-home" class="brand-mark" title="Về góc tổng quan">
+        <svg width="15" height="15" viewBox="0 0 42 42" fill="none" style="vertical-align:-2px;margin-right:7px">
+          <rect x="4" y="5" width="14" height="32" rx="1.5" stroke="#f3ede4" stroke-width="2.4"/>
+          <rect x="24" y="5" width="14" height="32" rx="1.5" stroke="#f3ede4" stroke-width="2.4"/>
+          <rect x="19.5" y="3" width="3" height="36" fill="#c44b2f"/>
+        </svg>DISTURBANCE
+      </button>
+      <div class="zone-pill" id="active-zone-badge">SẢNH CHÍNH · TỔNG QUAN</div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-info" class="icon-btn" title="Lời giới thiệu &amp; Hồ sơ tác giả">
+        <span class="dot"></span> Giới thiệu
+      </button>
+      <button id="btn-autotour" class="icon-btn" title="Tự động dạo qua 4 trạm">
+        ▶ Tự động tham quan
+      </button>
+      <button id="btn-audio" class="icon-btn" title="Bật/tắt nhạc nền triển lãm">
+        ♪ Âm thanh: Tắt
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" title="Toàn màn hình">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <!-- Bottom Guided Station Dock (Artogo Style) -->
+  <nav id="station-dock" class="hidden">
+    <div class="dock-pills">
+      <button class="station-btn active" data-station="overview">
+        <span class="st-num">00</span>
+        <span class="st-name">Tổng quan</span>
+      </button>
+      <button class="station-btn" data-station="station1">
+        <span class="st-num">01</span>
+        <span class="st-name">Phù điêu</span>
+      </button>
+      <button class="station-btn" data-station="station2">
+        <span class="st-num">02</span>
+        <span class="st-name">Điêu khắc gốm</span>
+      </button>
+      <button class="station-btn" data-station="station3">
+        <span class="st-num">03</span>
+        <span class="st-name">Sắp đặt</span>
+      </button>
+      <button class="station-btn" data-station="station4">
+        <span class="st-num">04</span>
+        <span class="st-name">Video Art</span>
+      </button>
+    </div>
+    <div class="controls-hint">
+      Kéo chuột xoay 360° · Click sàn để bước tới · W A S D đi bộ · Click điểm đỏ xem tác phẩm
+    </div>
+  </nav>
+
+  <!-- 2D Interactive Architectural Mini-Map -->
+  <aside id="minimap-box" class="hidden" title="Bản đồ mặt bằng 500 m² — Click vào trạm để di chuyển">
+    <div class="minimap-header">
+      <span>SƠ ĐỒ 500 M²</span>
+      <span id="minimap-coords">0.0m, 0.0m</span>
+    </div>
+    <canvas id="minimap-canvas" width="210" height="150"></canvas>
+  </aside>
+
+  <!-- Right Artwork Curatorial Drawer -->
+  <aside id="artwork-drawer" class="drawer-closed">
+    <button id="drawer-close" class="close-x" title="Đóng">✕</button>
+    <div class="drawer-scroll">
+      <div class="drawer-tags">
+        <span id="dw-id" class="tag-id">W-07</span>
+        <span id="dw-state" class="tag-state">RẠN LỆCH</span>
+      </div>
+      <h2 id="dw-title">Khối Đá Đặt Thêm</h2>
+      <div id="dw-subtitle" class="dw-subtitle">Trạm 1 · Phù điêu chất liệu tổng hợp</div>
+
+      <div id="dw-thumb-wrap" class="dw-thumb-wrap">
+        <img id="dw-thumb" src="" alt="Artwork preview" />
+      </div>
+
+      <div class="dw-specs">
+        <div><span>Chất liệu</span><strong id="dw-material">—</strong></div>
+        <div><span>Kích thước</span><strong id="dw-dims">—</strong></div>
+        <div><span>Thực hành</span><strong id="dw-practice">—</strong></div>
+      </div>
+
+      <p id="dw-desc" class="dw-desc"></p>
+      <blockquote id="dw-quote" class="dw-quote"></blockquote>
+
+      <div id="dw-video-controls" class="dw-video-controls hidden">
+        <button id="btn-va-play" class="primary-btn small">⏸ Tạm dừng Video Art</button>
+        <button id="btn-va-mute" class="icon-btn">🔊 Tiếng Video: Bật</button>
+      </div>
+    </div>
+
+    <div class="drawer-nav">
+      <button id="dw-prev" class="nav-step-btn">← Tác phẩm trước</button>
+      <span id="dw-counter">1 / 16</span>
+      <button id="dw-next" class="nav-step-btn">Tác phẩm tiếp →</button>
+    </div>
+  </aside>
+
+  <!-- Exhibition Statement & Author Profile Modal -->
+  <div id="about-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button id="modal-close" class="close-x">✕</button>
+      <div class="modal-grid">
+        <div class="modal-col-main">
+          <div class="welcome-eyebrow">TUYÊN NGÔN GIÁM TUYỂN</div>
+          <h2>DISTURBANCE</h2>
+          <p class="modal-lead">
+            “Có những đổ vỡ không khiến người ta rời đi. Chỉ khiến họ không còn có thể ở cạnh nhau như trước.”
+          </p>
+          <p>
+            <strong>DISTURBANCE</strong> là triển lãm nghệ thuật đương đại đa phương tiện (500 m² không gian ảo kết hợp tác phẩm vật lý thực tế <em>W-07</em>), khai thác sự mong manh của niềm tin, sự đồng điệu và những chuyển dịch âm thầm trong các mối quan hệ con người thông qua ẩn dụ bức tường đá xếp khan.
+          </p>
+          <div class="modal-states">
+            <div>
+              <strong>I. TỰA NHAU</strong>
+              <span>Trạng thái gắn kết ban đầu — tồn tại nhờ khoảng hở thở và sự nương tựa giữa hai chủ thể.</span>
+            </div>
+            <div>
+              <strong>II. RẠN LỆCH</strong>
+              <span>Những biến cố tích tụ và sự can thiệp vô tình khiến điểm tựa dịch chuyển, lộ tầng lõi bên trong.</span>
+            </div>
+            <div>
+              <strong>III. CHẤP NHẬN</strong>
+              <span>Không cố gắng hàn gắn về nguyên trạng cũ; chấp nhận hình hài mới và buông bỏ quyền kiểm soát.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-col-side">
+          <img src="./assets/textures/portrait.jpg" alt="Nguyễn Nam Tùng Khánh" class="author-photo" />
+          <div class="author-meta">
+            <div class="author-role">NGHỆ SĨ &amp; GIÁM TUYỂN</div>
+            <h3>Nguyễn Nam Tùng Khánh</h3>
+            <p>MSSV: 2060469<br />Trường Đại học Xây dựng Hà Nội (HUCE)<br />GVHD: GV. Nguyễn Thị Lan Hương</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Media Elements -->
+  <video id="va01-video" src="./assets/media/va01_web.mp4" loop playsinline crossorigin="anonymous" muted style="display:none"></video>
+  <audio id="ambient-audio" src="./assets/media/ambient.mp3" loop preload="auto"></audio>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
